@@ -3031,6 +3031,22 @@ mod tests {
                 Risk::SharedState,
             ),
             (
+                "import os\ndef f():\n    return os.getppid()\n",
+                Risk::SharedState,
+            ),
+            (
+                "import os\ndef f():\n    return os.geteuid()\n",
+                Risk::SharedState,
+            ),
+            (
+                "import os\ndef f():\n    return os.getegid()\n",
+                Risk::SharedState,
+            ),
+            (
+                "import os\ndef f():\n    return os.getgroups()\n",
+                Risk::SharedState,
+            ),
+            (
                 "import os\ndef f():\n    return os.cpu_count()\n",
                 Risk::SharedState,
             ),
@@ -3059,6 +3075,8 @@ mod tests {
             "from pathlib import *\ndef f():\n    return Path.home()\n",
             "from os.path import *\ndef f(p):\n    return expanduser(p)\n",
             "from socket import *\ndef f():\n    return gethostname()\n",
+            "from os import *\ndef f():\n    return geteuid()\n",
+            "from os import *\ndef f():\n    return getgroups()\n",
         ] {
             let facts = scan(code);
             assert!(
