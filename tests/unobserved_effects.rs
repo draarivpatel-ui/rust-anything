@@ -184,13 +184,22 @@ fn ruby_keeps_process_identity_reads() {
         Lang::Ruby,
         "ids.rb",
         "module Ids\n\
+         # @return [Integer]\n\
          def self.ppid\n    Process.ppid\nend\n\n\
+         # @return [Integer]\n\
          def self.gid\n    Process.gid\nend\n\n\
+         # @return [Integer]\n\
          def self.euid\n    Process.euid\nend\n\n\
+         # @return [Integer]\n\
          def self.egid\n    Process.egid\nend\n\n\
+         # @return [Array<Integer>]\n\
          def self.groups\n    Process.groups\nend\n\n\
+         # @return [Integer]\n\
          def self.pid\n    Process.pid\nend\n\n\
+         # @return [Integer]\n\
          def self.uid\n    Process.uid\nend\n\n\
+         # @param n [Integer]\n\
+         # @return [Integer]\n\
          def self.twice(n)\n    n * 2\nend\nend\n",
     );
     for name in ["ppid", "gid", "euid", "egid", "groups", "pid", "uid"] {
