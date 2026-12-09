@@ -196,7 +196,10 @@ fn ruby_keeps_process_identity_reads() {
         assert!(
             kept
                 .iter()
-                .any(|k| k.starts_with(&format!("{name}: ")) && k.contains("reads the environment")),
+                .any(|k| {
+                    k.starts_with(&format!("{name}: "))
+                        && k.contains("reads the environment")
+                }),
             "{name}: {kept:?}"
         );
     }
