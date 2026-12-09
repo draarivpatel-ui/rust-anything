@@ -373,9 +373,13 @@ fn normalized_name(name: &str) -> String {
 const READ_BY_NAME: &[(&str, &str)] = &[
     ("os", "environ"),
     ("os", "getpid"),
+    ("os", "getppid"),
     ("os", "getlogin"),
     ("os", "getuid"),
+    ("os", "geteuid"),
     ("os", "getgid"),
+    ("os", "getegid"),
+    ("os", "getgroups"),
     ("os", "cpu_count"),
     ("os.path", "expanduser"),
     ("os.path", "abspath"),
@@ -636,9 +640,13 @@ pub fn scan_in(source: &str, tree: Option<&tree_sitter::Tree>) -> FileFacts {
                 | "os.path.expanduser"
                 | "os.path.abspath"
                 | "os.getpid"
+                | "os.getppid"
                 | "os.getlogin"
                 | "os.getuid"
+                | "os.geteuid"
                 | "os.getgid"
+                | "os.getegid"
+                | "os.getgroups"
                 | "os.cpu_count"
                 | "getpass.getuser"
                 | "tempfile.gettempdir"
