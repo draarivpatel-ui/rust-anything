@@ -183,14 +183,15 @@ fn ruby_keeps_process_identity_reads() {
     let (exports, kept) = bridge_one(
         Lang::Ruby,
         "ids.rb",
-        "def ppid\n    Process.ppid\nend\n\n\
-         def gid\n    Process.gid\nend\n\n\
-         def euid\n    Process.euid\nend\n\n\
-         def egid\n    Process.egid\nend\n\n\
-         def groups\n    Process.groups\nend\n\n\
-         def pid\n    Process.pid\nend\n\n\
-         def uid\n    Process.uid\nend\n\n\
-         def twice(n)\n    n * 2\nend\n",
+        "module Ids\n\
+         def self.ppid\n    Process.ppid\nend\n\n\
+         def self.gid\n    Process.gid\nend\n\n\
+         def self.euid\n    Process.euid\nend\n\n\
+         def self.egid\n    Process.egid\nend\n\n\
+         def self.groups\n    Process.groups\nend\n\n\
+         def self.pid\n    Process.pid\nend\n\n\
+         def self.uid\n    Process.uid\nend\n\n\
+         def self.twice(n)\n    n * 2\nend\nend\n",
     );
     for name in ["ppid", "gid", "euid", "egid", "groups", "pid", "uid"] {
         assert!(
