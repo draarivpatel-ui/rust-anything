@@ -194,12 +194,9 @@ fn ruby_keeps_process_identity_reads() {
     );
     for name in ["ppid", "gid", "euid", "egid", "groups", "pid", "uid"] {
         assert!(
-            kept
-                .iter()
-                .any(|k| {
-                    k.starts_with(&format!("{name}: "))
-                        && k.contains("reads the environment")
-                }),
+            kept.iter().any(|k| {
+                k.starts_with(&format!("{name}: ")) && k.contains("reads the environment")
+            }),
             "{name}: {kept:?}"
         );
     }
