@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Ruby: an export that calls `Process.ppid`, `Process.euid`, `Process.gid`, `Process.egid` or
+  `Process.groups` stays in Ruby. Before, such an export came out ready and `bridge` scaffolded it,
+  so the port would read the deploying machine's ids.
 - New crate `crates/js-compat`: the JS semantics a TS port needs, gathered from the Maskito port
   with their tests. `jsre`, a regex engine that matches V8 (0 differences on 657,180 generated
   cases), and `regexp`, a cached `RegExp` object over it; `string` (UTF-16 `String.prototype`,
