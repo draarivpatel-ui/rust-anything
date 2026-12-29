@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `gate --sandbox` replays recorded behavior with the same network and file write limits as `record --sandbox` on supported host drivers, also as `sandbox` in the MCP tool `gate` (#2930). Builds, batch checks and held-out inputs stay outside the sandbox. The first line of the verdict says so, and the result is not the default replay receipt.
+
 ## 6.5.0 (2026-12-29)
 
 - **Security:** `app capture --save-cases` skips a request or response that holds a private key block (`-----BEGIN ... PRIVATE KEY-----`, also inside JSON or a form) or a known access key format, even when no field name gives it away. Such a key used to be saved in the local case files as plain text. Reported by @rjaysolamo.

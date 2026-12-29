@@ -3673,7 +3673,7 @@ pub(crate) fn settle_replay(
     }
     if diff_sandboxed() {
         outcome.notes.push(
-            "the port ran inside the limits of `record --sandbox`; `gate` and a plain `diff` run \
+            "the port ran inside the limits of `record --sandbox`; a plain `diff` or `gate` runs \
              it without them"
                 .to_string(),
         );
@@ -5157,7 +5157,7 @@ pub fn with_diff_sandbox<T>(manifest: &Manifest, replay: impl FnOnce() -> Result
             Lang::Python | Lang::Ts | Lang::Go | Lang::Ruby | Lang::Php | Lang::Java
         )
     {
-        bail!("diff --sandbox does not support this language yet");
+        bail!("sandboxed replay does not support this language yet");
     }
     struct Restore(Option<PathBuf>);
     impl Drop for Restore {

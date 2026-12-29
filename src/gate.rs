@@ -2987,6 +2987,8 @@ pub struct GateOptions {
     /// `--build COMMAND`: for a port translated by hand, the build `app replay` runs against the
     /// recorded cases; the last full `app replay --build` that passed when `None`.
     pub build: Option<String>,
+    /// `--sandbox`: run the behavior replay with the network and write limits of `record --sandbox`.
+    pub sandbox: bool,
     pub trust: crate::guard::Trust,
 }
 
@@ -3001,6 +3003,7 @@ impl Default for GateOptions {
             accept_known_failures: None,
             accept_missing_baseline: None,
             build: None,
+            sandbox: false,
             trust: crate::guard::Trust::default(),
         }
     }
@@ -3127,6 +3130,10 @@ pub fn gate_with(
     let app = app_port(crate_dir);
     let crate_dir = app.as_ref().map_or(crate_dir, |(_, krate)| krate.as_path());
     anyhow::ensure!(
+        app.is_none() || !opts.sandbox,
+        "gate --sandbox replays a bridged unit's host case driver; a port translated by hand uses app replay"
+    );
+    anyhow::ensure!(
         app.is_none() || node_args.is_empty(),
         "--node-arg is for a unit's bindings: a port translated by hand replays its recorded \
          cases with --build"
@@ -3170,7 +3177,9 @@ pub fn gate_with(
     outcome.behavior = outcome
         .cases
         .map(|(matched, total)| crate::audit::Count { matched, total });
-    if let Some(p) = &outcome.progress {
+    if let Some(p) = &outcome.progress
+        && !outcome.comparison.sandboxed
+    {
         let run = crate::known_failures::Run {
             at: stamp.at.clone(),
             commit: crate::audit::commit(&repo),
@@ -4221,6 +4230,10 @@ fn app_stubs_check(crate_dir: &Path) -> Check {
 fn run(crate_dir: &Path, node_args: &[String], opts: &GateOptions) -> Result<GateOutcome> {
     if let Some(app) = lifted_into(crate_dir) {
         anyhow::ensure!(opts.build.is_none(), BUILD_FOR_APP_PORTS);
+        anyhow::ensure!(
+            !opts.sandbox,
+            "gate --sandbox needs a behavior replay: this crate is lifted into rust/app"
+        );
         return lifted_checks(crate_dir, &app, opts);
     }
     let manifest = match Manifest::load(crate_dir) {
@@ -4284,15 +4297,25 @@ fn run(crate_dir: &Path, node_args: &[String], opts: &GateOptions) -> Result<Gat
             "no recorded cases: run `rust-anything record` first".into(),
         ));
     } else if built_ok {
-        replay_id = crate::state::replay_id_for_run(crate_dir, node_args);
+        replay_id = if opts.sandbox {
+            None
+        } else {
+            crate::state::replay_id_for_run(crate_dir, node_args)
+        };
         let started = Instant::now();
-        match gate_replay(&DiffOptions {
+        let diff = DiffOptions {
             crate_dir,
             module: None,
             ignore_key_order: false,
             float_tolerance: None,
             node_args,
-        }) {
+        };
+        let replayed = if opts.sandbox {
+            harness::with_diff_sandbox(&manifest, || gate_replay(&diff))
+        } else {
+            gate_replay(&diff)
+        };
+        match replayed {
             Ok(GateReplay {
                 outcome: mut d,
                 progress: known,
@@ -4480,6 +4503,8 @@ fn run(crate_dir: &Path, node_args: &[String], opts: &GateOptions) -> Result<Gat
             &failure_ids,
         )?;
     }
+    let mut comparison = crate::recording::Loosening::read(crate_dir);
+    comparison.sandboxed = opts.sandbox;
     Ok(GateOutcome {
         passed,
         checks,
@@ -4488,7 +4513,7 @@ fn run(crate_dir: &Path, node_args: &[String], opts: &GateOptions) -> Result<Gat
         replay_id,
         held_out,
         original,
-        comparison: crate::recording::Loosening::read(crate_dir),
+        comparison,
         notes,
         accepted,
         ..GateOutcome::default()
